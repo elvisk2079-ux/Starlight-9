@@ -183,17 +183,36 @@ h3 .num { color: var(--ok); }
 .ipa-s { font-family: "Lucida Sans Unicode", "Arial Unicode MS", "Segoe UI", system-ui, sans-serif; color: var(--muted); font-size: 15px; font-weight: 400; }
 .speak.inl { font-size: 16px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; vertical-align: middle; }
 .ru-hint { color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 2px; }
+
+.parts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.parts::-webkit-scrollbar { display: none; }
+.part { flex: none; font: inherit; font-size: 14px; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--ok); background: var(--card); color: var(--ok); cursor: pointer; }
+.part.on { background: var(--ok); color: #fff; }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
+.mcol { display: flex; flex-direction: column; gap: 6px; }
+.mbtn { border-radius: 8px !important; padding: 8px 10px !important; text-align: center !important; }
+.mbtn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.mbtn.ok { text-decoration: none; }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.slots { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
+.slot { width: 28px; height: 34px; border-bottom: 2.5px solid var(--accent); font-size: 21px; font-weight: 700; text-align: center; color: var(--accent); line-height: 34px; }
+.slots.ok .slot { color: var(--ok); border-color: var(--ok); }
+.tile:disabled { opacity: .25; cursor: default; }
+.tile { min-width: 36px; font-size: 18px; font-weight: 600; }
+.shake { animation: shk .3s; }
+@keyframes shk { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .brand { text-align: center; font-size: 13px; color: var(--muted); padding-block: 0 40px; }
 </style>
 
 <header class="hero wrap">
   <p class="eyebrow">Starlight 9 · p. 48 · слова из текста</p>
   <h1><span class="brush">Hypnotherapy · 1</span></h1>
-  <p class="sub">Слова, выделенные в тексте о гипнотерапии. Сначала карточки, потом пять упражнений.</p>
+  <p class="sub">Слова, выделенные в тексте о гипнотерапии. Выбери часть вверху. Сначала карточки, потом 10 упражнений.</p>
 </header>
 
 <div class="bar">
   <div class="wrap">
+    <div class="parts" id="parts" aria-label="Части"></div>
     <nav class="nav" id="nav" aria-label="Drills"></nav>
     <div class="progress" aria-live="polite">
       <div class="track"><div class="fill" id="fill"></div></div>
@@ -218,7 +237,7 @@ h3 .num { color: var(--ok); }
 <script>
 // TITLE: Hypnotherapy · 1
 const META = {"ls": "anya-s9-48a"};
-const P = [
+const ALL = [
 {
 "id": "lead-to",
 "phrase": "lead to",
@@ -516,6 +535,8 @@ const P = [
 "t": "Каждый раз, когда я его вижу, он улыбается."
 }
 ];
+let P = ALL;
+const PARTS = [[0, 13], [13, 25], [25, 37]];
 const DRILLS = [
 {
 "type": "pick",
@@ -532,6 +553,18 @@ const DRILLS = [
 "instr": "Прочитай перевод и нажми английское слово."
 },
 {
+"type": "match",
+"title": "Найди пару",
+"short": "Пары",
+"instr": "Нажми английское слово, потом его перевод. Правильная пара станет зелёной."
+},
+{
+"type": "truefalse",
+"title": "Верно или неверно?",
+"short": "Верно?",
+"instr": "Перевод правильный? Нажми «Верно» или «Неверно»."
+},
+{
 "type": "pick",
 "mode": "listen",
 "title": "Слушай и выбирай",
@@ -539,390 +572,34 @@ const DRILLS = [
 "instr": "Нажми 🔊, послушай слово и выбери, что ты услышала."
 },
 {
-"type": "gaps",
-"title": "Напиши слово",
+"type": "spell",
+"title": "Собери слово из букв",
+"short": "Буквы",
+"instr": "Нажимай буквы по порядку, чтобы получилось слово. Можно послушать 🔊."
+},
+{
+"type": "dict",
+"title": "Диктант: послушай и напиши",
+"short": "Диктант",
+"instr": "Нажми 🔊, послушай и напиши слово. Потом нажми «Проверить» — появится перевод."
+},
+{
+"type": "write",
+"title": "Напиши слово по переводу",
 "short": "Напиши",
-"instr": "Напиши английское слово по переводу. Подсказка — первая буква и транскрипция. Потом нажми «Проверить».",
-"items": [
-{
-"id": "lead-to",
-"t": "приводить к — [[lead to]]",
-"ru": "подсказка: l…  /ˈliːd tə/"
+"instr": "Напиши английское слово по переводу. Подсказка — первая буква и транскрипция."
 },
 {
-"id": "a-lot-of",
-"t": "много — [[a lot of]]",
-"ru": "подсказка: a…  /ə ˈlɒt əv/"
-},
-{
-"id": "advice",
-"t": "совет, советы — [[advice]]",
-"ru": "подсказка: a…  /ədˈvaɪs/"
-},
-{
-"id": "take-advice",
-"t": "последовать совету — [[take advice]]",
-"ru": "подсказка: t…  /ˌteɪk ədˈvaɪs/"
-},
-{
-"id": "decide",
-"t": "решать, решить — [[decide]]",
-"ru": "подсказка: d…  /dɪˈsaɪd/"
-},
-{
-"id": "pay-a-visit",
-"t": "навестить, посетить — [[pay a visit]]",
-"ru": "подсказка: p…  /ˌpeɪ ə ˈvɪzɪt/"
-},
-{
-"id": "here",
-"t": "здесь, сюда; вот — [[here]]",
-"ru": "подсказка: h…  /hɪə/"
-},
-{
-"id": "look-at",
-"t": "смотреть на; рассматривать — [[look at]]",
-"ru": "подсказка: l…  /ˈlʊk ət/"
-},
-{
-"id": "medical",
-"t": "медицинский — [[medical]]",
-"ru": "подсказка: m…  /ˈmedɪkl/"
-},
-{
-"id": "benefit",
-"t": "польза — [[benefit]]",
-"ru": "подсказка: b…  /ˈbenɪfɪt/"
-},
-{
-"id": "hypnosis",
-"t": "гипноз — [[hypnosis]]",
-"ru": "подсказка: h…  /hɪpˈnəʊsɪs/"
-},
-{
-"id": "hypnotist",
-"t": "гипнотизёр — [[hypnotist]]",
-"ru": "подсказка: h…  /ˈhɪpnətɪst/"
-},
-{
-"id": "deep",
-"t": "глубокий — [[deep]]",
-"ru": "подсказка: d…  /diːp/"
-},
-{
-"id": "lights",
-"t": "свет, освещение, лампы — [[lights]]",
-"ru": "подсказка: l…  /laɪts/"
-},
-{
-"id": "couch",
-"t": "диван, кушетка — [[couch]]",
-"ru": "подсказка: c…  /kaʊtʃ/"
-},
-{
-"id": "comfortable",
-"t": "удобный — [[comfortable]]",
-"ru": "подсказка: c…  /ˈkʌmftəbl/"
-},
-{
-"id": "voice",
-"t": "голос — [[voice]]",
-"ru": "подсказка: v…  /vɔɪs/"
-},
-{
-"id": "repeat",
-"t": "повторять — [[repeat]]",
-"ru": "подсказка: r…  /rɪˈpiːt/"
-},
-{
-"id": "over-and-over",
-"t": "снова и снова — [[over and over]]",
-"ru": "подсказка: o…  /ˌəʊvər ənd ˈəʊvə/"
-},
-{
-"id": "even",
-"t": "даже — [[even]]",
-"ru": "подсказка: e…  /ˈiːvn/"
-},
-{
-"id": "eyelid",
-"t": "веко — [[eyelid]]",
-"ru": "подсказка: e…  /ˈaɪlɪd/"
-},
-{
-"id": "heavy",
-"t": "тяжёлый — [[heavy]]",
-"ru": "подсказка: h…  /ˈhevi/"
-},
-{
-"id": "breathing",
-"t": "дыхание — [[breathing]]",
-"ru": "подсказка: b…  /ˈbriːðɪŋ/"
-},
-{
-"id": "slow-down",
-"t": "замедлять(ся) — [[slow down]]",
-"ru": "подсказка: s…  /ˌsləʊ ˈdaʊn/"
-},
-{
-"id": "evidence",
-"t": "доказательство, доказательства — [[evidence]]",
-"ru": "подсказка: e…  /ˈevɪdəns/"
-},
-{
-"id": "ancient",
-"t": "древний — [[ancient]]",
-"ru": "подсказка: a…  /ˈeɪnʃənt/"
-},
-{
-"id": "use",
-"t": "использовать — [[use]]",
-"ru": "подсказка: u…  /juːz/"
-},
-{
-"id": "but",
-"t": "но — [[but]]",
-"ru": "подсказка: b…  /bʌt/"
-},
-{
-"id": "as-we-know-it",
-"t": "в том виде, в каком мы его знаем — [[as we know it]]",
-"ru": "подсказка: a…  /əz wi ˈnəʊ ɪt/"
-},
-{
-"id": "date-from",
-"t": "датироваться, вести начало с — [[date from]]",
-"ru": "подсказка: d…  /ˈdeɪt frəm/"
-},
-{
-"id": "century",
-"t": "век, столетие — [[century]]",
-"ru": "подсказка: c…  /ˈsentʃəri/"
-},
-{
-"id": "become",
-"t": "становиться (became — стал) — [[become]]",
-"ru": "подсказка: b…  /bɪˈkʌm/"
-},
-{
-"id": "renowned",
-"t": "знаменитый, прославленный — [[renowned]]",
-"ru": "подсказка: r…  /rɪˈnaʊnd/"
-},
-{
-"id": "treat",
-"t": "лечить — [[treat]]",
-"ru": "подсказка: t…  /triːt/"
-},
-{
-"id": "nervous",
-"t": "нервный; волнующийся — [[nervous]]",
-"ru": "подсказка: n…  /ˈnɜːvəs/"
-},
-{
-"id": "disorder",
-"t": "расстройство (здоровья) — [[disorder]]",
-"ru": "подсказка: d…  /dɪsˈɔːdə/"
-},
-{
-"id": "whenever",
-"t": "всякий раз, когда — [[whenever]]",
-"ru": "подсказка: w…  /wenˈevə/"
-}
-]
-},
-{
-"type": "gaps",
+"type": "sent",
 "title": "Вставь слово в предложение",
 "short": "Предложения",
-"instr": "Нажми слово, которое подходит. Перевод предложения — под ним.",
-"items": [
-{
-"id": "lead-to",
-"t": "Too much sugar can {{*lead to|pay a visit|slow down}} problems with your teeth.",
-"ru": "Слишком много сахара может привести к проблемам с зубами."
+"instr": "Нажми слово, которое подходит. Перевод предложения — под ним."
 },
 {
-"id": "a-lot-of",
-"t": "I have {{*a lot of|but|medical}} homework today.",
-"ru": "Сегодня у меня много домашки."
-},
-{
-"id": "advice",
-"t": "Can you give me some {{*advice|heavy|whenever}}?",
-"ru": "Можешь дать мне совет?"
-},
-{
-"id": "take-advice",
-"t": "I always {{*take advice|treat|decide}} from my mum.",
-"ru": "Я всегда слушаюсь маминых советов."
-},
-{
-"id": "decide",
-"t": "I can't {{*decide|advice|over and over}} what to wear.",
-"ru": "Не могу решить, что надеть."
-},
-{
-"id": "pay-a-visit",
-"t": "Let's {{*pay a visit|hypnosis|century}} to Grandma on Sunday.",
-"ru": "Давай навестим бабушку в воскресенье."
-},
-{
-"id": "here",
-"t": "Come {{*here|advice|disorder}}, please!",
-"ru": "Иди сюда, пожалуйста!"
-},
-{
-"id": "look-at",
-"t": "{{*look at|treat|comfortable}} this picture!",
-"ru": "Посмотри на эту картинку!"
-},
-{
-"id": "medical",
-"t": "She wants to go to a {{*medical|even|evidence}} university.",
-"ru": "Она хочет поступить в медицинский университет."
-},
-{
-"id": "benefit",
-"t": "What is the {{*benefit|use|a lot of}} of this app?",
-"ru": "В чём польза этого приложения?"
-},
-{
-"id": "hypnosis",
-"t": "He was under {{*hypnosis|voice|medical}}.",
-"ru": "Он был под гипнозом."
-},
-{
-"id": "hypnotist",
-"t": "The {{*hypnotist|here|as we know it}} asked me to close my eyes.",
-"ru": "Гипнотизёр попросил меня закрыть глаза."
-},
-{
-"id": "deep",
-"t": "The lake is very {{*deep|ancient|heavy}}.",
-"ru": "Озеро очень глубокое."
-},
-{
-"id": "lights",
-"t": "Turn off the {{*lights|slow down|over and over}}, please.",
-"ru": "Выключи, пожалуйста, свет."
-},
-{
-"id": "couch",
-"t": "The cat is sleeping on the {{*couch|use|take advice}}.",
-"ru": "Кот спит на диване."
-},
-{
-"id": "comfortable",
-"t": "This chair is very {{*comfortable|but|disorder}}.",
-"ru": "Этот стул очень удобный."
-},
-{
-"id": "voice",
-"t": "She has a beautiful {{*voice|lights|decide}}.",
-"ru": "У неё красивый голос."
-},
-{
-"id": "repeat",
-"t": "Please {{*repeat|voice|disorder}} after me.",
-"ru": "Повторяй, пожалуйста, за мной."
-},
-{
-"id": "over-and-over",
-"t": "She sings the same song {{*over and over|disorder|heavy}}.",
-"ru": "Она поёт одну и ту же песню снова и снова."
-},
-{
-"id": "even",
-"t": "{{*even|medical|renowned}} my cat likes this music!",
-"ru": "Даже моему коту нравится эта музыка!"
-},
-{
-"id": "eyelid",
-"t": "My {{*eyelid|couch|heavy}} hurts.",
-"ru": "У меня болит веко."
-},
-{
-"id": "heavy",
-"t": "This bag is very {{*heavy|voice|as we know it}}.",
-"ru": "Эта сумка очень тяжёлая."
-},
-{
-"id": "breathing",
-"t": "Your {{*breathing|renowned|ancient}} is slow when you sleep.",
-"ru": "Когда ты спишь, дыхание медленное."
-},
-{
-"id": "slow-down",
-"t": "{{*slow down|repeat|whenever}}! You're driving too fast.",
-"ru": "Помедленнее! Ты едешь слишком быстро."
-},
-{
-"id": "evidence",
-"t": "The police have no {{*evidence|a lot of|disorder}}.",
-"ru": "У полиции нет доказательств."
-},
-{
-"id": "ancient",
-"t": "I like reading about {{*ancient|benefit|lead to}} Egypt.",
-"ru": "Я люблю читать о Древнем Египте."
-},
-{
-"id": "use",
-"t": "Can I {{*use|deep|pay a visit}} your pen?",
-"ru": "Можно взять твою ручку?"
-},
-{
-"id": "but",
-"t": "I like tea, {{*but|even|decide}} I don't like coffee.",
-"ru": "Я люблю чай, но не люблю кофе."
-},
-{
-"id": "as-we-know-it",
-"t": "The internet {{*as we know it|take advice|slow down}} appeared in the 1990s.",
-"ru": "Интернет в том виде, в каком мы его знаем, появился в 1990-х."
-},
-{
-"id": "date-from",
-"t": "These old houses {{*date from|take advice|but}} the 15th century.",
-"ru": "Эти старые дома построены в XV веке."
-},
-{
-"id": "century",
-"t": "We live in the 21st {{*century|eyelid|decide}}.",
-"ru": "Мы живём в XXI веке."
-},
-{
-"id": "become",
-"t": "I want to {{*become|century|deep}} a doctor.",
-"ru": "Я хочу стать врачом."
-},
-{
-"id": "renowned",
-"t": "Paris is {{*renowned|but|even}} for its food.",
-"ru": "Париж славится своей едой."
-},
-{
-"id": "treat",
-"t": "Doctors {{*treat|century|hypnosis}} sick people.",
-"ru": "Врачи лечат больных людей."
-},
-{
-"id": "nervous",
-"t": "I'm always {{*nervous|voice|as we know it}} before exams.",
-"ru": "Я всегда нервничаю перед экзаменами."
-},
-{
-"id": "disorder",
-"t": "Insomnia is a sleep {{*disorder|heavy|here}}.",
-"ru": "Бессонница — это расстройство сна."
-},
-{
-"id": "whenever",
-"t": "{{*whenever|here|use}} I see him, he smiles.",
-"ru": "Каждый раз, когда я его вижу, он улыбается."
-}
-]
+"type": "order2",
+"title": "Собери предложение",
+"short": "Порядок слов",
+"instr": "Нажимай слова по порядку, чтобы собрать предложение. Перевод — подсказка."
 }
 ];
 
@@ -1140,7 +817,7 @@ const RENDER = {
       const btns = el("div", "tf-btns");
       const fb = el("p", "fix"); fb.hidden = true;
       let done = false;
-      [["Right", true], ["Wrong", false]].forEach(([label, val]) => {
+      [["Верно", true], ["Неверно", false]].forEach(([label, val]) => {
         const b = el("button", "opt", label);
         b.type = "button";
         b.addEventListener("click", () => {
@@ -1152,8 +829,8 @@ const RENDER = {
           fb.hidden = false;
           fb.className = "fix " + (correct ? "ok" : "bad");
           fb.innerHTML = "";
-          if (it.ok) fb.append(correct ? "Yes, that's correct." : "It was correct.");
-          else fb.append(correct ? "Yes! Correct version: " : "It was wrong. Correct version: ", el("b", null, it.fix));
+          if (it.ok) fb.append(correct ? "Да, верно!" : "Это было верно.");
+          else fb.append(correct ? "Да! Правильно: " : "Это неверно. Правильно: ", el("b", null, it.fix));
           if (correct) { d.ok++; setScore(d); }
           hit(it.id, correct);
         });
@@ -1410,13 +1087,159 @@ document.getElementById("reset-all").addEventListener("click", e => {
   if (b.dataset.armed) { M = {}; save(); renderBoard(); b.textContent = "Сбросить прогресс"; delete b.dataset.armed; }
   else { b.dataset.armed = "1"; b.textContent = "Нажми ещё раз"; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Сбросить прогресс"; } }, 3000); }
 });
-const boardLink = el("a", null, "Слова"); boardLink.href = "#board-sec";
-document.getElementById("nav").append(boardLink);
+
+/* ===== Extra drills, built at runtime from the current part's words ===== */
+const pickOthers = (p, n, lab) => [...new Set(shuffle(P.filter(x => x.id !== p.id)).map(lab))].filter(t => t !== lab(p)).slice(0, n);
+const speakBtn = (p, text) => { const s = el("button", "speak inl", "🔊"); s.type = "button"; s.setAttribute("aria-label", "послушать"); s.addEventListener("click", e => { e.stopPropagation(); speak(text || sayText(p)); }); return s; };
+
+RENDER.write = d => {
+  d.def = Object.assign({}, d.def, { items: P.map(p => ({ id: p.id, t: `${p.ru} — [[${p.phrase}]]`, ru: `подсказка: ${p.phrase[0]}…  ${p.ipa}` })) });
+  RENDER.gaps(d);
+};
+RENDER.sent = d => {
+  d.def = Object.assign({}, d.def, { items: P.map(p => {
+    const opts = [p.phrase, ...pickOthers(p, 2, x => x.phrase)];
+    return { id: p.id, t: p.s.replace("___", "{{*" + opts.join("|") + "}}"), ru: p.t };
+  }) });
+  RENDER.gaps(d);
+};
+RENDER.truefalse = d => {
+  d.def = Object.assign({}, d.def, { items: P.map((p, i) => {
+    const right = Math.random() < 0.5;
+    const ru = right ? p.ru : (pickOthers(p, 1, x => x.ru)[0] || p.ru);
+    return { id: p.id, t: `${p.phrase} — ${ru}`, ok: ru === p.ru, fix: `${p.phrase} — ${p.ru}` };
+  }) });
+  RENDER.tf(d);
+};
+RENDER.order2 = d => {
+  const items = P.filter(p => p.s.replace("___", p.phrase).split(" ").length <= 10)
+    .map(p => ({ id: p.id, s: p.s.replace("___", p.phrase), q: p.t }));
+  d.def = Object.assign({}, d.def, { items });
+  RENDER.order(d);
+};
+
+/* match EN <-> RU in groups of 6 */
+RENDER.match = d => {
+  const groups = [];
+  const all = shuffle(P);
+  const k = Math.max(1, Math.ceil(all.length / 6)), size = Math.ceil(all.length / k);
+  for (let i = 0; i < all.length; i += size) groups.push(all.slice(i, i + size));
+  groups.forEach(g => {
+    const box = el("div", "match");
+    const L = el("div", "mcol"), R = el("div", "mcol");
+    let sel = null;
+    const mk = (p, side, text) => {
+      const b = el("button", "opt mbtn", text); b.type = "button"; b.dataset.id = p.id; b.dataset.side = side;
+      b.addEventListener("click", () => {
+        if (b.classList.contains("ok")) return;
+        if (side === "en") speak(sayText(p));
+        if (!sel || sel.dataset.side === side) { if (sel) sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+        const a = sel; sel = null; a.classList.remove("sel");
+        if (a.dataset.id === b.dataset.id) {
+          [a, b].forEach(x => { x.classList.add("ok"); x.disabled = true; });
+          d.ok++; setScore(d); hit(p.id, true);
+        } else {
+          [a, b].forEach(x => { x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake", "wrong"); setTimeout(() => x.classList.remove("wrong"), 600); });
+          hit(a.dataset.side === "en" ? a.dataset.id : b.dataset.id, false);
+        }
+      });
+      return b;
+    };
+    shuffle(g).forEach(p => L.append(mk(p, "en", p.phrase)));
+    shuffle(g).forEach(p => R.append(mk(p, "ru", p.ru)));
+    g.forEach(p => { reg(p.id); d.total++; });
+    box.append(L, R);
+    d.body.append(box);
+  });
+};
+
+/* build the word from letters */
+RENDER.spell = d => {
+  const ol = el("ol", "items");
+  shuffle(P.filter(p => /^[a-z]+$/i.test(p.phrase) && p.phrase.length <= 13)).forEach(p => {
+    d.total++; reg(p.id);
+    const li = el("li");
+    const q = el("p", "q"); q.append(el("b", null, p.ru), " ", speakBtn(p));
+    const target = p.phrase.toLowerCase().split("");
+    const slots = el("div", "slots"); target.forEach(() => slots.append(el("span", "slot")));
+    const tiles = el("div", "tiles");
+    let pos = 0, missed = false;
+    let order = shuffle(target);
+    if (order.join("") === target.join("") && target.length > 1) order = [...order.slice(1), order[0]];
+    order.forEach(ch => {
+      const t = el("button", "tile", ch); t.type = "button";
+      t.addEventListener("click", () => {
+        if (pos >= target.length || t.disabled) return;
+        if (ch === target[pos]) {
+          slots.children[pos].textContent = ch; t.disabled = true; pos++;
+          if (pos === target.length) { slots.classList.add("ok"); speak(sayText(p)); li.append(el("p", "fix ok", p.ipa)); if (!missed) { d.ok++; setScore(d); } hit(p.id, !missed); }
+        } else { t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); if (!missed) { missed = true; } }
+      });
+      tiles.append(t);
+    });
+    li.append(q, slots, tiles);
+    ol.append(li);
+  });
+  d.body.append(ol);
+};
+
+/* dictation: listen and type */
+RENDER.dict = d => {
+  const gaps = [];
+  d.check = () => {
+    gaps.forEach(g => {
+      if (g.ok) return;
+      const v = norm(g.inp.value); if (!v) return;
+      g.inp.classList.remove("ok", "bad", "shown");
+      if (g.answers.includes(v)) { g.ok = true; g.inp.classList.add("ok"); g.inp.readOnly = true; g.tr.hidden = false; d.ok++; hit(g.id, true); }
+      else { g.inp.classList.add("bad"); hit(g.id, false); }
+    });
+    setScore(d);
+  };
+  const ol = el("ol", "items");
+  shuffle(P).forEach(p => {
+    const li = el("li");
+    li.append(speakBtn(p), " ", inline(`[[${p.phrase}]]`, p.id, d, gaps, false));
+    const tr = el("span", "ru-hint", " " + p.ru); tr.hidden = true; li.append(tr);
+    gaps[gaps.length - 1].tr = tr;
+    ol.append(li);
+  });
+  d.body.append(ol);
+  const c = el("button", "btn primary", "Проверить"); c.type = "button"; c.addEventListener("click", d.check);
+  const s = el("button", "btn", "Показать ответы"); s.type = "button";
+  s.addEventListener("click", () => gaps.forEach(g => { if (!g.ok) { g.inp.value = g.show; g.inp.classList.remove("bad"); g.inp.classList.add("shown"); g.tr.hidden = false; } }));
+  d.foot.append(c, s);
+};
+
+/* ===== Parts: the page's words split into parts, chosen at the top ===== */
 const CARDS = { type: "cards", title: "Карточки", short: "Карточки",
   instr: "Посмотри на слово, послушай 🔊 и скажи перевод. Нажми на карточку — она перевернётся. Потом нажми «Знаю» или «Ещё раз»: карточки «Ещё раз» вернутся в конце." };
-(META.cards === false ? DRILLS : [CARDS, ...DRILLS]).forEach((def, i) => startDrill(i + 1, def));
-COUNTING = false;
-renderBoard();
+const PART_KEY = META.ls + "-part";
+let partIdx = 0;
+try { const v = +localStorage.getItem(PART_KEY); if (v >= 0 && v <= PARTS.length) partIdx = v; } catch (e) {}
+
+function buildAll() {
+  P = partIdx < PARTS.length ? ALL.slice(PARTS[partIdx][0], PARTS[partIdx][1]) : ALL;
+  document.querySelectorAll("#main > section:not(#board-sec)").forEach(s => s.remove());
+  const nav = document.getElementById("nav"); nav.innerHTML = "";
+  const boardLink = el("a", null, "Слова"); boardLink.href = "#board-sec"; nav.append(boardLink);
+  for (const k in COUNT) delete COUNT[k];
+  COUNTING = true;
+  [CARDS, ...DRILLS].forEach((def, i) => startDrill(i + 1, def));
+  COUNTING = false;
+  renderBoard();
+  document.querySelectorAll("#parts button").forEach((b, i) => b.classList.toggle("on", i === partIdx));
+}
+(function partsUI() {
+  const box = document.getElementById("parts");
+  const labels = PARTS.map(([a, b], i) => `Часть ${i + 1} · ${b - a} сл.`).concat([`Все слова · ${ALL.length}`]);
+  labels.forEach((l, i) => {
+    const b = el("button", "part", l); b.type = "button";
+    b.addEventListener("click", () => { partIdx = i; try { localStorage.setItem(PART_KEY, String(i)); } catch (e) {} buildAll(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.append(b);
+  });
+})();
+buildAll();
 
 </script>
 

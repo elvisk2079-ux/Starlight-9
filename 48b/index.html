@@ -183,17 +183,36 @@ h3 .num { color: var(--ok); }
 .ipa-s { font-family: "Lucida Sans Unicode", "Arial Unicode MS", "Segoe UI", system-ui, sans-serif; color: var(--muted); font-size: 15px; font-weight: 400; }
 .speak.inl { font-size: 16px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; vertical-align: middle; }
 .ru-hint { color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 2px; }
+
+.parts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.parts::-webkit-scrollbar { display: none; }
+.part { flex: none; font: inherit; font-size: 14px; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--ok); background: var(--card); color: var(--ok); cursor: pointer; }
+.part.on { background: var(--ok); color: #fff; }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
+.mcol { display: flex; flex-direction: column; gap: 6px; }
+.mbtn { border-radius: 8px !important; padding: 8px 10px !important; text-align: center !important; }
+.mbtn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.mbtn.ok { text-decoration: none; }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.slots { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
+.slot { width: 28px; height: 34px; border-bottom: 2.5px solid var(--accent); font-size: 21px; font-weight: 700; text-align: center; color: var(--accent); line-height: 34px; }
+.slots.ok .slot { color: var(--ok); border-color: var(--ok); }
+.tile:disabled { opacity: .25; cursor: default; }
+.tile { min-width: 36px; font-size: 18px; font-weight: 600; }
+.shake { animation: shk .3s; }
+@keyframes shk { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .brand { text-align: center; font-size: 13px; color: var(--muted); padding-block: 0 40px; }
 </style>
 
 <header class="hero wrap">
   <p class="eyebrow">Starlight 9 · p. 48 · Check these words</p>
   <h1><span class="brush">Hypnotherapy · 2</span></h1>
-  <p class="sub">Слова из рамки Check these words. Сначала карточки, потом пять упражнений.</p>
+  <p class="sub">Слова из рамки Check these words. Выбери часть вверху. Сначала карточки, потом 10 упражнений.</p>
 </header>
 
 <div class="bar">
   <div class="wrap">
+    <div class="parts" id="parts" aria-label="Части"></div>
     <nav class="nav" id="nav" aria-label="Drills"></nav>
     <div class="progress" aria-live="polite">
       <div class="track"><div class="fill" id="fill"></div></div>
@@ -218,7 +237,7 @@ h3 .num { color: var(--ok); }
 <script>
 // TITLE: Hypnotherapy · 2
 const META = {"ls": "anya-s9-48b"};
-const P = [
+const ALL = [
 {
 "id": "hypnotherapy",
 "phrase": "hypnotherapy",
@@ -380,6 +399,8 @@ const P = [
 "t": "У него случилась паническая атака в самолёте."
 }
 ];
+let P = ALL;
+const PARTS = [[0, 10], [10, 20]];
 const DRILLS = [
 {
 "type": "pick",
@@ -396,6 +417,18 @@ const DRILLS = [
 "instr": "Прочитай перевод и нажми английское слово."
 },
 {
+"type": "match",
+"title": "Найди пару",
+"short": "Пары",
+"instr": "Нажми английское слово, потом его перевод. Правильная пара станет зелёной."
+},
+{
+"type": "truefalse",
+"title": "Верно или неверно?",
+"short": "Верно?",
+"instr": "Перевод правильный? Нажми «Верно» или «Неверно»."
+},
+{
 "type": "pick",
 "mode": "listen",
 "title": "Слушай и выбирай",
@@ -403,220 +436,34 @@ const DRILLS = [
 "instr": "Нажми 🔊, послушай слово и выбери, что ты услышала."
 },
 {
-"type": "gaps",
-"title": "Напиши слово",
+"type": "spell",
+"title": "Собери слово из букв",
+"short": "Буквы",
+"instr": "Нажимай буквы по порядку, чтобы получилось слово. Можно послушать 🔊."
+},
+{
+"type": "dict",
+"title": "Диктант: послушай и напиши",
+"short": "Диктант",
+"instr": "Нажми 🔊, послушай и напиши слово. Потом нажми «Проверить» — появится перевод."
+},
+{
+"type": "write",
+"title": "Напиши слово по переводу",
 "short": "Напиши",
-"instr": "Напиши английское слово по переводу. Подсказка — первая буква и транскрипция. Потом нажми «Проверить».",
-"items": [
-{
-"id": "hypnotherapy",
-"t": "гипнотерапия — [[hypnotherapy]]",
-"ru": "подсказка: h…  /ˌhɪpnəʊˈθerəpi/"
+"instr": "Напиши английское слово по переводу. Подсказка — первая буква и транскрипция."
 },
 {
-"id": "insomnia",
-"t": "бессонница — [[insomnia]]",
-"ru": "подсказка: i…  /ɪnˈsɒmniə/"
-},
-{
-"id": "restless",
-"t": "беспокойный — [[restless]]",
-"ru": "подсказка: r…  /ˈrestləs/"
-},
-{
-"id": "dim",
-"t": "тусклый, приглушённый (о свете) — [[dim]]",
-"ru": "подсказка: d…  /dɪm/"
-},
-{
-"id": "mesmerise",
-"t": "завораживать, гипнотизировать — [[mesmerise]]",
-"ru": "подсказка: m…  /ˈmezməraɪz/"
-},
-{
-"id": "surgery",
-"t": "операция; хирургия — [[surgery]]",
-"ru": "подсказка: s…  /ˈsɜːdʒəri/"
-},
-{
-"id": "anaesthetic",
-"t": "обезболивающее, наркоз (anaesthetics — анестезия) — [[anaesthetic]]",
-"ru": "подсказка: a…  /ˌænəsˈθetɪk/"
-},
-{
-"id": "cluck",
-"t": "кудахтать — [[cluck]]",
-"ru": "подсказка: c…  /klʌk/"
-},
-{
-"id": "snoring",
-"t": "храп — [[snoring]]",
-"ru": "подсказка: s…  /ˈsnɔːrɪŋ/"
-},
-{
-"id": "addiction",
-"t": "зависимость — [[addiction]]",
-"ru": "подсказка: a…  /əˈdɪkʃn/"
-},
-{
-"id": "kick-the-habit",
-"t": "избавиться от вредной привычки — [[kick the habit]]",
-"ru": "подсказка: k…  /ˌkɪk ðə ˈhæbɪt/"
-},
-{
-"id": "recovery",
-"t": "выздоровление — [[recovery]]",
-"ru": "подсказка: r…  /rɪˈkʌvəri/"
-},
-{
-"id": "burn-victim",
-"t": "пострадавший от ожогов — [[burn victim]]",
-"ru": "подсказка: b…  /ˈbɜːn ˌvɪktɪm/"
-},
-{
-"id": "pain-relief",
-"t": "обезболивание — [[pain relief]]",
-"ru": "подсказка: p…  /ˈpeɪn rɪˌliːf/"
-},
-{
-"id": "saw",
-"t": "пила; пилить — [[saw]]",
-"ru": "подсказка: s…  /sɔː/"
-},
-{
-"id": "lash",
-"t": "ресница; удар плетью — [[lash]]",
-"ru": "подсказка: l…  /læʃ/"
-},
-{
-"id": "magic-wand",
-"t": "волшебная палочка — [[magic wand]]",
-"ru": "подсказка: m…  /ˌmædʒɪk ˈwɒnd/"
-},
-{
-"id": "side-effects",
-"t": "побочные эффекты — [[side effects]]",
-"ru": "подсказка: s…  /ˈsaɪd ɪˌfekts/"
-},
-{
-"id": "absorbed",
-"t": "поглощённый, увлечённый — [[absorbed]]",
-"ru": "подсказка: a…  /əbˈzɔːbd/"
-},
-{
-"id": "panic-attack",
-"t": "приступ паники, паническая атака — [[panic attack]]",
-"ru": "подсказка: p…  /ˈpænɪk əˌtæk/"
-}
-]
-},
-{
-"type": "gaps",
+"type": "sent",
 "title": "Вставь слово в предложение",
 "short": "Предложения",
-"instr": "Нажми слово, которое подходит. Перевод предложения — под ним.",
-"items": [
-{
-"id": "hypnotherapy",
-"t": "{{*hypnotherapy|magic wand|addiction}} can help you stop smoking.",
-"ru": "Гипнотерапия может помочь бросить курить."
+"instr": "Нажми слово, которое подходит. Перевод предложения — под ним."
 },
 {
-"id": "insomnia",
-"t": "I can't sleep at night. I have {{*insomnia|burn victim|snoring}}.",
-"ru": "Я не могу спать ночью. У меня бессонница."
-},
-{
-"id": "restless",
-"t": "I had a {{*restless|magic wand|recovery}} night.",
-"ru": "У меня была беспокойная ночь."
-},
-{
-"id": "dim",
-"t": "The light in the room is {{*dim|restless|absorbed}}.",
-"ru": "Свет в комнате тусклый."
-},
-{
-"id": "mesmerise",
-"t": "The music will {{*mesmerise|recovery|snoring}} you.",
-"ru": "Музыка тебя заворожит."
-},
-{
-"id": "surgery",
-"t": "He needs {{*surgery|absorbed|restless}} on his knee.",
-"ru": "Ему нужна операция на колене."
-},
-{
-"id": "anaesthetic",
-"t": "The doctor gave me an {{*anaesthetic|mesmerise|burn victim}}.",
-"ru": "Врач дал мне наркоз."
-},
-{
-"id": "cluck",
-"t": "The hens {{*cluck|dim|burn victim}} in the yard.",
-"ru": "Куры кудахчут во дворе."
-},
-{
-"id": "snoring",
-"t": "My dad's {{*snoring|recovery|cluck}} is very loud.",
-"ru": "Папин храп очень громкий."
-},
-{
-"id": "addiction",
-"t": "Phone {{*addiction|anaesthetic|restless}} is a big problem.",
-"ru": "Зависимость от телефона — большая проблема."
-},
-{
-"id": "kick-the-habit",
-"t": "He smoked for years, but now he wants to {{*kick the habit|recovery|saw}}.",
-"ru": "Он много лет курил, но теперь хочет бросить."
-},
-{
-"id": "recovery",
-"t": "I wish you a quick {{*recovery|restless|panic attack}}!",
-"ru": "Желаю тебе скорейшего выздоровления!"
-},
-{
-"id": "burn-victim",
-"t": "The {{*burn victim|kick the habit|saw}} was taken to hospital.",
-"ru": "Пострадавшего от ожогов отвезли в больницу."
-},
-{
-"id": "pain-relief",
-"t": "This medicine gives fast {{*pain relief|hypnotherapy|cluck}}.",
-"ru": "Это лекарство быстро снимает боль."
-},
-{
-"id": "saw",
-"t": "Dad cut the tree with a {{*saw|kick the habit|snoring}}.",
-"ru": "Папа спилил дерево пилой."
-},
-{
-"id": "lash",
-"t": "There is a {{*lash|pain relief|dim}} in my eye.",
-"ru": "У меня в глазу ресница."
-},
-{
-"id": "magic-wand",
-"t": "The fairy has a {{*magic wand|anaesthetic|saw}}.",
-"ru": "У феи есть волшебная палочка."
-},
-{
-"id": "side-effects",
-"t": "This medicine has no {{*side effects|snoring|saw}}.",
-"ru": "У этого лекарства нет побочных эффектов."
-},
-{
-"id": "absorbed",
-"t": "She was {{*absorbed|mesmerise|snoring}} in her book.",
-"ru": "Она была поглощена книгой."
-},
-{
-"id": "panic-attack",
-"t": "He had a {{*panic attack|anaesthetic|side effects}} on the plane.",
-"ru": "У него случилась паническая атака в самолёте."
-}
-]
+"type": "order2",
+"title": "Собери предложение",
+"short": "Порядок слов",
+"instr": "Нажимай слова по порядку, чтобы собрать предложение. Перевод — подсказка."
 }
 ];
 
@@ -834,7 +681,7 @@ const RENDER = {
       const btns = el("div", "tf-btns");
       const fb = el("p", "fix"); fb.hidden = true;
       let done = false;
-      [["Right", true], ["Wrong", false]].forEach(([label, val]) => {
+      [["Верно", true], ["Неверно", false]].forEach(([label, val]) => {
         const b = el("button", "opt", label);
         b.type = "button";
         b.addEventListener("click", () => {
@@ -846,8 +693,8 @@ const RENDER = {
           fb.hidden = false;
           fb.className = "fix " + (correct ? "ok" : "bad");
           fb.innerHTML = "";
-          if (it.ok) fb.append(correct ? "Yes, that's correct." : "It was correct.");
-          else fb.append(correct ? "Yes! Correct version: " : "It was wrong. Correct version: ", el("b", null, it.fix));
+          if (it.ok) fb.append(correct ? "Да, верно!" : "Это было верно.");
+          else fb.append(correct ? "Да! Правильно: " : "Это неверно. Правильно: ", el("b", null, it.fix));
           if (correct) { d.ok++; setScore(d); }
           hit(it.id, correct);
         });
@@ -1104,13 +951,159 @@ document.getElementById("reset-all").addEventListener("click", e => {
   if (b.dataset.armed) { M = {}; save(); renderBoard(); b.textContent = "Сбросить прогресс"; delete b.dataset.armed; }
   else { b.dataset.armed = "1"; b.textContent = "Нажми ещё раз"; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Сбросить прогресс"; } }, 3000); }
 });
-const boardLink = el("a", null, "Слова"); boardLink.href = "#board-sec";
-document.getElementById("nav").append(boardLink);
+
+/* ===== Extra drills, built at runtime from the current part's words ===== */
+const pickOthers = (p, n, lab) => [...new Set(shuffle(P.filter(x => x.id !== p.id)).map(lab))].filter(t => t !== lab(p)).slice(0, n);
+const speakBtn = (p, text) => { const s = el("button", "speak inl", "🔊"); s.type = "button"; s.setAttribute("aria-label", "послушать"); s.addEventListener("click", e => { e.stopPropagation(); speak(text || sayText(p)); }); return s; };
+
+RENDER.write = d => {
+  d.def = Object.assign({}, d.def, { items: P.map(p => ({ id: p.id, t: `${p.ru} — [[${p.phrase}]]`, ru: `подсказка: ${p.phrase[0]}…  ${p.ipa}` })) });
+  RENDER.gaps(d);
+};
+RENDER.sent = d => {
+  d.def = Object.assign({}, d.def, { items: P.map(p => {
+    const opts = [p.phrase, ...pickOthers(p, 2, x => x.phrase)];
+    return { id: p.id, t: p.s.replace("___", "{{*" + opts.join("|") + "}}"), ru: p.t };
+  }) });
+  RENDER.gaps(d);
+};
+RENDER.truefalse = d => {
+  d.def = Object.assign({}, d.def, { items: P.map((p, i) => {
+    const right = Math.random() < 0.5;
+    const ru = right ? p.ru : (pickOthers(p, 1, x => x.ru)[0] || p.ru);
+    return { id: p.id, t: `${p.phrase} — ${ru}`, ok: ru === p.ru, fix: `${p.phrase} — ${p.ru}` };
+  }) });
+  RENDER.tf(d);
+};
+RENDER.order2 = d => {
+  const items = P.filter(p => p.s.replace("___", p.phrase).split(" ").length <= 10)
+    .map(p => ({ id: p.id, s: p.s.replace("___", p.phrase), q: p.t }));
+  d.def = Object.assign({}, d.def, { items });
+  RENDER.order(d);
+};
+
+/* match EN <-> RU in groups of 6 */
+RENDER.match = d => {
+  const groups = [];
+  const all = shuffle(P);
+  const k = Math.max(1, Math.ceil(all.length / 6)), size = Math.ceil(all.length / k);
+  for (let i = 0; i < all.length; i += size) groups.push(all.slice(i, i + size));
+  groups.forEach(g => {
+    const box = el("div", "match");
+    const L = el("div", "mcol"), R = el("div", "mcol");
+    let sel = null;
+    const mk = (p, side, text) => {
+      const b = el("button", "opt mbtn", text); b.type = "button"; b.dataset.id = p.id; b.dataset.side = side;
+      b.addEventListener("click", () => {
+        if (b.classList.contains("ok")) return;
+        if (side === "en") speak(sayText(p));
+        if (!sel || sel.dataset.side === side) { if (sel) sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+        const a = sel; sel = null; a.classList.remove("sel");
+        if (a.dataset.id === b.dataset.id) {
+          [a, b].forEach(x => { x.classList.add("ok"); x.disabled = true; });
+          d.ok++; setScore(d); hit(p.id, true);
+        } else {
+          [a, b].forEach(x => { x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake", "wrong"); setTimeout(() => x.classList.remove("wrong"), 600); });
+          hit(a.dataset.side === "en" ? a.dataset.id : b.dataset.id, false);
+        }
+      });
+      return b;
+    };
+    shuffle(g).forEach(p => L.append(mk(p, "en", p.phrase)));
+    shuffle(g).forEach(p => R.append(mk(p, "ru", p.ru)));
+    g.forEach(p => { reg(p.id); d.total++; });
+    box.append(L, R);
+    d.body.append(box);
+  });
+};
+
+/* build the word from letters */
+RENDER.spell = d => {
+  const ol = el("ol", "items");
+  shuffle(P.filter(p => /^[a-z]+$/i.test(p.phrase) && p.phrase.length <= 13)).forEach(p => {
+    d.total++; reg(p.id);
+    const li = el("li");
+    const q = el("p", "q"); q.append(el("b", null, p.ru), " ", speakBtn(p));
+    const target = p.phrase.toLowerCase().split("");
+    const slots = el("div", "slots"); target.forEach(() => slots.append(el("span", "slot")));
+    const tiles = el("div", "tiles");
+    let pos = 0, missed = false;
+    let order = shuffle(target);
+    if (order.join("") === target.join("") && target.length > 1) order = [...order.slice(1), order[0]];
+    order.forEach(ch => {
+      const t = el("button", "tile", ch); t.type = "button";
+      t.addEventListener("click", () => {
+        if (pos >= target.length || t.disabled) return;
+        if (ch === target[pos]) {
+          slots.children[pos].textContent = ch; t.disabled = true; pos++;
+          if (pos === target.length) { slots.classList.add("ok"); speak(sayText(p)); li.append(el("p", "fix ok", p.ipa)); if (!missed) { d.ok++; setScore(d); } hit(p.id, !missed); }
+        } else { t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); if (!missed) { missed = true; } }
+      });
+      tiles.append(t);
+    });
+    li.append(q, slots, tiles);
+    ol.append(li);
+  });
+  d.body.append(ol);
+};
+
+/* dictation: listen and type */
+RENDER.dict = d => {
+  const gaps = [];
+  d.check = () => {
+    gaps.forEach(g => {
+      if (g.ok) return;
+      const v = norm(g.inp.value); if (!v) return;
+      g.inp.classList.remove("ok", "bad", "shown");
+      if (g.answers.includes(v)) { g.ok = true; g.inp.classList.add("ok"); g.inp.readOnly = true; g.tr.hidden = false; d.ok++; hit(g.id, true); }
+      else { g.inp.classList.add("bad"); hit(g.id, false); }
+    });
+    setScore(d);
+  };
+  const ol = el("ol", "items");
+  shuffle(P).forEach(p => {
+    const li = el("li");
+    li.append(speakBtn(p), " ", inline(`[[${p.phrase}]]`, p.id, d, gaps, false));
+    const tr = el("span", "ru-hint", " " + p.ru); tr.hidden = true; li.append(tr);
+    gaps[gaps.length - 1].tr = tr;
+    ol.append(li);
+  });
+  d.body.append(ol);
+  const c = el("button", "btn primary", "Проверить"); c.type = "button"; c.addEventListener("click", d.check);
+  const s = el("button", "btn", "Показать ответы"); s.type = "button";
+  s.addEventListener("click", () => gaps.forEach(g => { if (!g.ok) { g.inp.value = g.show; g.inp.classList.remove("bad"); g.inp.classList.add("shown"); g.tr.hidden = false; } }));
+  d.foot.append(c, s);
+};
+
+/* ===== Parts: the page's words split into parts, chosen at the top ===== */
 const CARDS = { type: "cards", title: "Карточки", short: "Карточки",
   instr: "Посмотри на слово, послушай 🔊 и скажи перевод. Нажми на карточку — она перевернётся. Потом нажми «Знаю» или «Ещё раз»: карточки «Ещё раз» вернутся в конце." };
-(META.cards === false ? DRILLS : [CARDS, ...DRILLS]).forEach((def, i) => startDrill(i + 1, def));
-COUNTING = false;
-renderBoard();
+const PART_KEY = META.ls + "-part";
+let partIdx = 0;
+try { const v = +localStorage.getItem(PART_KEY); if (v >= 0 && v <= PARTS.length) partIdx = v; } catch (e) {}
+
+function buildAll() {
+  P = partIdx < PARTS.length ? ALL.slice(PARTS[partIdx][0], PARTS[partIdx][1]) : ALL;
+  document.querySelectorAll("#main > section:not(#board-sec)").forEach(s => s.remove());
+  const nav = document.getElementById("nav"); nav.innerHTML = "";
+  const boardLink = el("a", null, "Слова"); boardLink.href = "#board-sec"; nav.append(boardLink);
+  for (const k in COUNT) delete COUNT[k];
+  COUNTING = true;
+  [CARDS, ...DRILLS].forEach((def, i) => startDrill(i + 1, def));
+  COUNTING = false;
+  renderBoard();
+  document.querySelectorAll("#parts button").forEach((b, i) => b.classList.toggle("on", i === partIdx));
+}
+(function partsUI() {
+  const box = document.getElementById("parts");
+  const labels = PARTS.map(([a, b], i) => `Часть ${i + 1} · ${b - a} сл.`).concat([`Все слова · ${ALL.length}`]);
+  labels.forEach((l, i) => {
+    const b = el("button", "part", l); b.type = "button";
+    b.addEventListener("click", () => { partIdx = i; try { localStorage.setItem(PART_KEY, String(i)); } catch (e) {} buildAll(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.append(b);
+  });
+})();
+buildAll();
 
 </script>
 
